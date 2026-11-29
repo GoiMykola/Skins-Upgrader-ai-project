@@ -272,23 +272,28 @@ export function setStoredBalance(newVal: number): number {
   }
 }
 
+function commitInventory(updated: InventoryItem[]): InventoryItem[] {
+  localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(updated));
+  syncUserInventory(updated);
+  window.dispatchEvent(new CustomEvent("goi-inventory-updated", { detail: updated }));
+  return updated;
+}
+
+function buildInventoryItem(skin: Skin): InventoryItem {
+  const fullKey = `${skin.weapon} | ${skin.name}`;
+  const verifiedImage = sanitizeImageUrl(OFFICIAL_SKIN_IMAGES[fullKey] || skin.image);
+  return {
+    ...skin,
+    image: verifiedImage,
+    instanceId: `won-${skin.finish || "skin"}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+  };
+}
+
 export function addSkinToInventory(newSkin: Skin): InventoryItem[] {
   if (typeof window === "undefined") return [];
   try {
     const current = getStoredInventory();
-    const fullKey = `${newSkin.weapon} | ${newSkin.name}`;
-    const verifiedImage = sanitizeImageUrl(OFFICIAL_SKIN_IMAGES[fullKey] || newSkin.image);
-
-    const newItem: InventoryItem = {
-      ...newSkin,
-      image: verifiedImage,
-      instanceId: `won-${newSkin.finish || "skin"}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-    };
-    const updated = [newItem, ...current];
-    localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(updated));
-    syncUserInventory(updated);
-    window.dispatchEvent(new CustomEvent("goi-inventory-updated", { detail: updated }));
-    return updated;
+    return commitInventory([buildInventoryItem(newSkin), ...current]);
   } catch {
     return [];
   }
@@ -298,34 +303,28 @@ export function removeSkinFromInventory(instanceId: string): InventoryItem[] {
   if (typeof window === "undefined") return [];
   try {
     const current = getStoredInventory();
-    const updated = current.filter((s) => s.instanceId !== instanceId);
-    localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(updated));
-    syncUserInventory(updated);
-    window.dispatchEvent(new CustomEvent("goi-inventory-updated", { detail: updated }));
-    return updated;
+    return commitInventory(current.filter((s) => s.instanceId !== instanceId));
   } catch {
     return [];
   }
 }
 
 export function replaceSkinInInventory(oldInstanceId: string, newSkin: Skin): InventoryItem[] {
+  return replaceMultipleSkinsInInventory([oldInstanceId], newSkin);
+}
+
+/** Atomically consumes selected inventory items and optionally awards a won skin. */
+export function replaceMultipleSkinsInInventory(
+  removeInstanceIds: string[],
+  newSkin: Skin | null,
+): InventoryItem[] {
   if (typeof window === "undefined") return [];
   try {
+    const removeSet = new Set(removeInstanceIds);
     const current = getStoredInventory();
-    const remaining = current.filter((s) => s.instanceId !== oldInstanceId);
-    const fullKey = `${newSkin.weapon} | ${newSkin.name}`;
-    const verifiedImage = sanitizeImageUrl(OFFICIAL_SKIN_IMAGES[fullKey] || newSkin.image);
-
-    const newItem: InventoryItem = {
-      ...newSkin,
-      image: verifiedImage,
-      instanceId: `won-${newSkin.finish || "skin"}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-    };
-    const updated = [newItem, ...remaining];
-    localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(updated));
-    syncUserInventory(updated);
-    window.dispatchEvent(new CustomEvent("goi-inventory-updated", { detail: updated }));
-    return updated;
+    const remaining = current.filter((s) => !removeSet.has(s.instanceId));
+    const updated = newSkin ? [buildInventoryItem(newSkin), ...remaining] : remaining;
+    return commitInventory(updated);
   } catch {
     return [];
   }

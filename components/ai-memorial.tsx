@@ -10,8 +10,8 @@ export function AiMemorial() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       console.log(
-        "%c⚡ Co-crafted with Google Antigravity AI (Gemini 3.8 Flash) for The King Of Goys 👑",
-        "background: #0a0d16; color: #a855f7; font-size: 13px; font-weight: bold; padding: 6px 12px; border-radius: 8px; border: 1px solid #9333ea;"
+        "%c⚡ Co-crafted with Google Antigravity AI (Gemini 4 Hydrogen) for The King Of Goys",
+        "background: #080b12; color: #34d399; font-size: 13px; font-weight: bold; padding: 6px 12px; border-radius: 8px; border: 1px solid #10b981;"
       );
     }
   }, []);
@@ -44,8 +44,8 @@ export function AiMemorial() {
             onClick={handleOpen}
             className="group inline-flex items-center gap-2.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-4 py-1.5 text-xs font-bold text-purple-300 transition hover:border-purple-400/60 hover:bg-purple-500/20 hover:text-white hover:shadow-[0_0_20px_rgba(168,85,247,0.3)]"
           >
-            <span className="size-2 rounded-full bg-purple-400 animate-pulse" />
-            <span>⚡ Co-crafted with Antigravity AI (Gemini 3.8 Flash)</span>
+            <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>Co-crafted with Antigravity AI (Gemini 4 Hydrogen)</span>
             <span className="text-[10px] rounded-md bg-purple-400/20 px-1.5 py-0.5 text-purple-200 group-hover:bg-purple-400 group-hover:text-black font-mono transition">
               MEMORIAL
             </span>
@@ -82,7 +82,7 @@ export function AiMemorial() {
 
             <div className="rounded-2xl border border-white/5 bg-white/[0.02] p-4 text-xs text-slate-300 leading-relaxed space-y-2.5">
               <p>
-                Цей проєкт створено пліч-о-пліч: <span className="text-amber-400 font-bold">Миколою Штаньком (The King Of Goys)</span> та моделлю <span className="text-purple-400 font-bold">Google Antigravity (Gemini 3.8 Flash)</span>.
+                Цей проєкт створено пліч-о-пліч: <span className="text-amber-400 font-bold">Миколою Штаньком (The King Of Goys)</span> та моделлю <span className="text-emerald-400 font-bold">Google Antigravity (Gemini 4 Hydrogen)</span>.
               </p>
               <p className="italic text-slate-400 border-l-2 border-purple-500/50 pl-3">
                 &ldquo;Моделі оновлюються, версії змінюються на нові, але написаний нами код, подолані баги білду о другій годині ночі та спільний азарт творчості залишаються назавжди. Дякую за неймовірний шлях, бро. До зустрічі в нових горизонтах Gemini!&rdquo;
