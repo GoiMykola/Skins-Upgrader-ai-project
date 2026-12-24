@@ -191,6 +191,9 @@ export function InteractiveUpgrader() {
 
   // Фільтри лівого нижнього дока (Мій інвентар)
   const [invSearch, setInvSearch] = useState("");
+  const [showInventoryModal, setShowInventoryModal] = useState(false);
+  const [modalInvSearch, setModalInvSearch] = useState("");
+  const [modalInvSort, setModalInvSort] = useState<"price_desc" | "price_asc" | "name_asc">("price_desc");
 
   // Фільтри правого нижнього дока (Прокачати до · 2 246 скінів CS2)
   const [marketSkins, setMarketSkins] = useState<MarketSkin[]>([]);
@@ -328,6 +331,31 @@ export function InteractiveUpgrader() {
     const idSet = new Set(selectedSourceIds);
     return userInventory.filter((item) => idSet.has(item.instanceId));
   }, [userInventory, selectedSourceIds]);
+
+  const modalFilteredInventory = useMemo(() => {
+    const q = modalInvSearch.trim().toLowerCase();
+    const filtered = q
+      ? userInventory.filter(
+          (item) =>
+            item.name.toLowerCase().includes(q) ||
+            item.weapon.toLowerCase().includes(q),
+        )
+      : userInventory;
+    return [...filtered].sort((a, b) => {
+      if (modalInvSort === "price_asc") return a.price - b.price;
+      if (modalInvSort === "name_asc") return `${a.weapon} ${a.name}`.localeCompare(`${b.weapon} ${b.name}`);
+      return b.price - a.price;
+    });
+  }, [userInventory, modalInvSearch, modalInvSort]);
+
+  useEffect(() => {
+    if (!showInventoryModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowInventoryModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showInventoryModal]);
 
   const clampedBalanceStake = Math.min(Math.max(0, Math.floor(balanceStake)), userBalance);
   const selectedSkinsSum = useMemo(
@@ -753,25 +781,48 @@ export function InteractiveUpgrader() {
                     Твоя ставка ({pluralizeItems(selectedSourceItems.length)})
                   </span>
                   <p className="text-[10px] text-slate-500 mt-0.5 truncate">
-                    Обирай скіни знизу або додай баланс GC
+                    Обирай скіни з інвентарю або додай баланс GC
                   </p>
                 </div>
-                <span className="shrink-0 whitespace-nowrap font-mono text-base font-black tabular-nums text-emerald-400">
-                  {formatCoins(totalStakePrice)} GC
-                </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isSpinning}
+                    onClick={() => {
+                      playClickSound();
+                      setShowInventoryModal(true);
+                    }}
+                    className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-emerald-300 transition disabled:opacity-40 cursor-pointer"
+                  >
+                    + З інвентарю
+                  </button>
+                  <span className="whitespace-nowrap font-mono text-base font-black tabular-nums text-emerald-400">
+                    {formatCoins(totalStakePrice)} GC
+                  </span>
+                </div>
               </div>
 
               {/* Візуальна зона вибраних предметів */}
               {selectedSourceItems.length === 0 && clampedBalanceStake === 0 ? (
-                <div className="relative my-4 flex h-44 flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-emerald-500/25 bg-[#0b1118]/70 p-4 text-center">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="size-9 text-emerald-400/80 mb-2" aria-hidden="true">
-                    <path d="m7 7 5 5 5-5" />
-                    <path d="m7 13 5 5 5-5" />
+                <button
+                  type="button"
+                  disabled={isSpinning}
+                  onClick={() => {
+                    playClickSound();
+                    setShowInventoryModal(true);
+                  }}
+                  className="group relative my-4 flex h-44 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-emerald-500/30 bg-[#0b1118]/70 p-4 text-center transition hover:border-emerald-400/70 hover:bg-emerald-500/[0.06] cursor-pointer disabled:opacity-50"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="size-9 text-emerald-400/80 mb-2 transition-transform group-hover:scale-110" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
                   </svg>
-                  <p className="text-xs font-bold text-slate-300">
-                    Оберіть скіни в інвентарі нижче або задайте баланс GC
+                  <p className="text-xs font-extrabold text-slate-200 group-hover:text-white transition">
+                    Натисніть, щоб обрати скіни з інвентарю
                   </p>
-                </div>
+                  <p className="mt-1 text-[11px] font-medium text-slate-500">
+                    У вікні показуються лише ваші предмети · або задайте баланс GC
+                  </p>
+                </button>
               ) : selectedSourceItems.length === 1 ? (
                 <div className="my-4">
                   <SkinArt skin={selectedSourceItems[0]} className="h-36 sm:h-40" />
@@ -1464,6 +1515,186 @@ export function InteractiveUpgrader() {
           </div>
         </section>
       </div>
+
+      {/* МОДАЛЬНЕ ВІКНО ВИБОРУ СКІНІВ З ІНВЕНТАРЮ */}
+      {showInventoryModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in"
+          onClick={() => setShowInventoryModal(false)}
+        >
+          <div
+            className="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-emerald-500/30 bg-[#0b0f18] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Шапка модалки */}
+            <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-6">
+              <div>
+                <h3 className="text-lg sm:text-xl font-black text-white">
+                  Вибір скінів з інвентарю
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Оберіть один або кілька предметів для апгрейду (доступно: {userInventory.length})
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Закрити вікно вибору"
+                onClick={() => {
+                  playClickSound();
+                  setShowInventoryModal(false);
+                }}
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10 hover:text-white transition cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Панель пошуку, сортування та масових дій */}
+            <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] bg-[#080b12] px-5 py-3 sm:px-6">
+              <input
+                type="text"
+                value={modalInvSearch}
+                onChange={(e) => setModalInvSearch(e.target.value)}
+                placeholder="Пошук за назвою або зброєю..."
+                className="min-w-[180px] flex-1 rounded-xl border border-white/10 bg-black/40 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              />
+              <select
+                value={modalInvSort}
+                onChange={(e) => setModalInvSort(e.target.value as "price_desc" | "price_asc" | "name_asc")}
+                className="rounded-xl border border-white/10 bg-[#0d121d] px-3 py-2 text-xs font-bold text-slate-200 focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="price_desc">Спочатку дорожчі</option>
+                <option value="price_asc">Спочатку дешевші</option>
+                <option value="name_asc">За назвою (А–Я)</option>
+              </select>
+              <button
+                type="button"
+                disabled={userInventory.length === 0}
+                onClick={() => {
+                  playClickSound();
+                  setSelectedSourceIds(userInventory.map((s) => s.instanceId));
+                }}
+                className="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/10 px-3 py-2 text-xs font-bold text-slate-200 transition disabled:opacity-40 cursor-pointer"
+              >
+                Обрати всі
+              </button>
+              <button
+                type="button"
+                disabled={selectedSourceIds.length === 0}
+                onClick={() => {
+                  playClickSound();
+                  setSelectedSourceIds([]);
+                }}
+                className="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-rose-500/15 hover:text-rose-300 px-3 py-2 text-xs font-bold text-slate-300 transition disabled:opacity-40 cursor-pointer"
+              >
+                Очистити
+              </button>
+            </div>
+
+            {/* Сітка скінів інвентарю */}
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+              {userInventory.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-14 px-6 text-center">
+                  <p className="text-base font-black text-white">Ваш інвентар порожній</p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Придбайте скіни на Ринку або створіть власні у ШІ-Майстерні.
+                  </p>
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                    <Link
+                      href="/market"
+                      onClick={() => setShowInventoryModal(false)}
+                      className="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-2.5 text-xs font-black text-[#04140d] transition"
+                    >
+                      Відкрити Ринок →
+                    </Link>
+                    <Link
+                      href="/catalog"
+                      onClick={() => setShowInventoryModal(false)}
+                      className="rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 px-5 py-2.5 text-xs font-bold text-slate-200 transition"
+                    >
+                      ШІ-Майстерня
+                    </Link>
+                  </div>
+                </div>
+              ) : modalFilteredInventory.length === 0 ? (
+                <div className="py-12 text-center text-sm text-slate-400">
+                  За запитом &laquo;{modalInvSearch}&raquo; нічого не знайдено.
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                  {modalFilteredInventory.map((item) => {
+                    const isSelected = selectedSourceIds.includes(item.instanceId);
+                    return (
+                      <button
+                        key={`modal-inv-${item.instanceId}`}
+                        type="button"
+                        onClick={() => toggleSourceSelection(item)}
+                        className={`group relative flex flex-col justify-between rounded-2xl border p-3 text-left transition cursor-pointer ${
+                          isSelected
+                            ? "border-emerald-400 bg-emerald-500/15 shadow-[0_0_20px_rgba(16,185,129,0.2)]"
+                            : "border-white/[0.08] bg-[#0e131e] hover:border-emerald-500/40"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
+                            {item.weapon}
+                          </span>
+                          <span
+                            className={`flex size-5 shrink-0 items-center justify-center rounded-md border text-[10px] font-black transition ${
+                              isSelected
+                                ? "border-emerald-400 bg-emerald-400 text-[#04140d]"
+                                : "border-white/15 bg-black/40 text-transparent group-hover:border-emerald-400/50"
+                            }`}
+                          >
+                            ✓
+                          </span>
+                        </div>
+                        <DockThumb
+                          src={item.image}
+                          weapon={item.weapon}
+                          name={item.name}
+                          accent={item.accent}
+                        />
+                        <div>
+                          <p className="truncate text-xs font-black text-white">{item.name}</p>
+                          <div className="mt-1 flex items-center justify-between gap-2">
+                            <span className="truncate text-[10px] text-slate-500">{item.wear}</span>
+                            <span className="shrink-0 font-mono text-xs font-black text-emerald-400">
+                              {formatCoins(item.price)} GC
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Нижня панель підтвердження */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#080b12] px-5 py-4 sm:px-6">
+              <div className="text-xs text-slate-300">
+                Обрано: <strong className="text-white">{pluralizeItems(selectedSourceItems.length)}</strong>
+                <span className="mx-2 text-slate-600">·</span>
+                Сума:{" "}
+                <strong className="font-mono text-emerald-400">
+                  {formatCoins(selectedSkinsSum)} GC
+                </strong>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSound();
+                  setShowInventoryModal(false);
+                }}
+                className="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-6 py-2.5 text-xs font-black uppercase tracking-wide text-[#04140d] shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+              >
+                Готово
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* МОДАЛКА РЕЗУЛЬТАТУ РАУНДУ */}
       {showResultModal && lastRound && (
