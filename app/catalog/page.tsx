@@ -3,6 +3,8 @@ import { AiSkinWorkshop } from "@/components/ai-skin-workshop";
 import SkinTile from "@/app/components/skin-tile";
 
 export default function CatalogPage() {
+  const isAiConfigured = Boolean(process.env.GEMINI_API_KEY);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8">
@@ -12,7 +14,7 @@ export default function CatalogPage() {
         </p>
       </div>
 
-      <AiSkinWorkshop isConfigured={true} />
+      <AiSkinWorkshop isConfigured={isAiConfigured} />
 
       <section className="mt-12">
         <div className="mb-6 flex items-center justify-between border-b border-white/[0.08] pb-4">

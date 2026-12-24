@@ -30,6 +30,7 @@ export default function ContractsPage() {
   const estimatedOutcomePrice = Math.round(totalValue * 1.35);
 
   const toggleSelect = (instanceId: string) => {
+    if (isSigning) return;
     playClickSound();
     if (selectedIds.includes(instanceId)) {
       setSelectedIds(selectedIds.filter((id) => id !== instanceId));
@@ -37,6 +38,19 @@ export default function ContractsPage() {
       if (selectedIds.length >= 10) return;
       setSelectedIds([...selectedIds, instanceId]);
     }
+  };
+
+  const handleAutoFill = () => {
+    if (isSigning || inventory.length === 0) return;
+    playClickSound();
+    const sorted = [...inventory].sort((a, b) => a.price - b.price);
+    setSelectedIds(sorted.slice(0, 10).map((item) => item.instanceId));
+  };
+
+  const handleClearSlots = () => {
+    if (isSigning || selectedIds.length === 0) return;
+    playClickSound();
+    setSelectedIds([]);
   };
 
   const handleSignContract = () => {
@@ -99,13 +113,31 @@ export default function ContractsPage() {
               <p className="text-xs font-bold text-slate-400 uppercase">Очікуваний виграшний клас</p>
               <p className="text-2xl font-black text-amber-400 font-mono">~{formatCoins(estimatedOutcomePrice)} GC (+35% Boost)</p>
             </div>
-            <button
-              onClick={handleSignContract}
-              disabled={selectedIds.length < 3 || isSigning}
-              className="rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 px-8 py-4 text-base font-black text-[#05130d] shadow-lg shadow-emerald-500/25 transition disabled:opacity-40"
-            >
-              {isSigning ? "Підписання контракту... ✍️" : `Підписати контракт (${selectedIds.length}/10)`}
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleAutoFill}
+                disabled={isSigning || inventory.length < 3}
+                className="rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 px-4 py-3 text-xs font-bold text-slate-200 transition disabled:opacity-40"
+              >
+                Автовибір (до 10)
+              </button>
+              <button
+                type="button"
+                onClick={handleClearSlots}
+                disabled={isSigning || selectedIds.length === 0}
+                className="rounded-xl border border-white/10 bg-white/5 hover:bg-rose-500/15 hover:text-rose-300 px-4 py-3 text-xs font-bold text-slate-300 transition disabled:opacity-40"
+              >
+                Очистити
+              </button>
+              <button
+                onClick={handleSignContract}
+                disabled={selectedIds.length < 3 || isSigning}
+                className="rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 px-8 py-4 text-base font-black text-[#05130d] shadow-lg shadow-emerald-500/25 transition disabled:opacity-40"
+              >
+                {isSigning ? "Підписання контракту... ✍️" : `Підписати контракт (${selectedIds.length}/10)`}
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-3 my-6">

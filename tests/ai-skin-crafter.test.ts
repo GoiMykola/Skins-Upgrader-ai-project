@@ -4,15 +4,6 @@ import { deleteSkin } from "@/lib/data/db/skins";
 import { modelDisabled, modelReplies, sentToModel } from "./helpers/model";
 import { submit } from "./helpers/submit";
 
-const VALID_SKIN = JSON.stringify({
-  name: "Неоновий Дракон",
-  weapon: "AWP",
-  category: "Снайперські гвинтівки",
-  rarity: "Таємна",
-  price: 4500,
-  image: "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=400&auto=format&fit=crop&q=80",
-});
-
 const DEFECTS = [
   "Звісно! Ось твій крутий скін: AWP Неоновий Дракон за 4500 GC.",
   '{"weapon":"AWP","rarity":"Таємна"}',

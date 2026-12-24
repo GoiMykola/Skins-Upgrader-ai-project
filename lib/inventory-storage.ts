@@ -1,6 +1,6 @@
 "use client";
 
-import { skins, inventorySkins, type Skin } from "@/app/data";
+import { inventorySkins, type Skin } from "@/app/data";
 import { syncUserBalance, syncUserInventory } from "./auth-storage";
 import { sanitizeImageUrl } from "./safe-url";
 

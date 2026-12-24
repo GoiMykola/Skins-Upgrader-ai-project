@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { LiveDropsTicker } from "@/components/live-drops-ticker";
 import { getStoredInventory, removeSkinFromInventory, addSkinToInventory, type InventoryItem } from "@/lib/inventory-storage";
 import { formatCoins, skins, type Skin } from "@/app/data";
@@ -17,7 +18,7 @@ const BOTS = [
 export default function DuelPage() {
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [selectedSkin, setSelectedSkin] = useState<InventoryItem | null>(null);
-  const [selectedBot] = useState(BOTS[0]);
+  const [selectedBot, setSelectedBot] = useState(BOTS[0]);
   const [botSkin, setBotSkin] = useState<Skin>(skins[0]);
   const [isDueling, setIsDueling] = useState(false);
   const [duelWinner, setDuelWinner] = useState<"player" | "bot" | null>(null);
@@ -86,7 +87,15 @@ export default function DuelPage() {
         setDuelWinner("bot");
         removeSkinFromInventory(selectedSkin.instanceId);
       }
-      setInventory(getStoredInventory());
+      const nextInventory = getStoredInventory();
+      setInventory(nextInventory);
+      if (!playerWins) {
+        const nextSkin = nextInventory[0] ?? null;
+        setSelectedSkin(nextSkin);
+        if (nextSkin) {
+          matchBotSkin(nextSkin.price);
+        }
+      }
     }, 3500);
   };
 
@@ -103,6 +112,28 @@ export default function DuelPage() {
           <p className="text-sm text-slate-400 mt-2">
             Кидай виклик кібер-ботам на рівних ставках. Переможець забирає обидва скіни собі в інвентар!
           </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {BOTS.map((bot) => (
+              <button
+                key={bot.id}
+                type="button"
+                disabled={isDueling}
+                onClick={() => {
+                  playClickSound();
+                  setSelectedBot(bot);
+                  setDuelWinner(null);
+                  if (selectedSkin) matchBotSkin(selectedSkin.price);
+                }}
+                className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition disabled:opacity-50 ${
+                  selectedBot.id === bot.id
+                    ? "border-rose-400 bg-rose-500/20 text-white"
+                    : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25"
+                }`}
+              >
+                {bot.name} <span className="text-[10px] opacity-70">· {bot.rank}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="rounded-3xl border border-white/10 bg-[#0c101c] p-6 sm:p-10 shadow-2xl">
@@ -156,13 +187,22 @@ export default function DuelPage() {
 
         <div className="mt-8">
           <h3 className="text-xl font-black text-white mb-4">Обери свій скін для битви:</h3>
+          {inventory.length === 0 ? (
+            <div className="rounded-2xl border border-white/10 bg-[#0c101c] py-12 text-center text-sm text-slate-400">
+              Твій інвентар порожній. Придбай скіни на{" "}
+              <Link href="/market" className="text-emerald-400 underline font-bold">
+                Ринку
+              </Link>{" "}
+              або виграй в Апгрейдері!
+            </div>
+          ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
             {inventory.map((item) => {
               const safeImg = sanitizeImageUrl(item.image);
               return (
                 <div
                   key={item.instanceId}
-                  onClick={() => handleSelectSkin(item)}
+                  onClick={() => !isDueling && handleSelectSkin(item)}
                   className={`rounded-2xl border p-3 flex flex-col justify-between items-center text-center cursor-pointer transition ${
                     selectedSkin?.instanceId === item.instanceId
                       ? "border-emerald-400 bg-emerald-500/20 scale-95"
@@ -176,6 +216,7 @@ export default function DuelPage() {
               );
             })}
           </div>
+          )}
         </div>
       </main>
     </div>

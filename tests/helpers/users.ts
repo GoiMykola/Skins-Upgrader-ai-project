@@ -48,9 +48,8 @@ export async function signInAs(who: "A" | "B"): Promise<SupabaseClient> {
         const retryAdmin = await client.auth.signInWithPassword({ email, password });
         if (!retryAdmin.error) {
           error = null;
-          data = retryAdmin.data;
         }
-      } catch (adminErr) {
+      } catch {
         // ігноруємо
       }
     }

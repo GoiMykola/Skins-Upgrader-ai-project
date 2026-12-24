@@ -4,8 +4,6 @@ import {
   getAllStoredUsers,
   AUTH_USERS_DB_KEY,
   getCurrentUser,
-  type StoredUserAccount,
-  type UserProfile,
 } from "./auth-storage";
 import { updateStoredBalance, addSkinToInventory, type InventoryItem } from "./inventory-storage";
 

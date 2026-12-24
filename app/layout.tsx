@@ -28,12 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main className="flex-1">
           {children}
-          <footer className="p-4 text-center text-xs text-gray-500">Версія ПР 7 · 2026</footer>
         </main>
         <footer className="border-t border-white/[0.06]">
-          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between lg:px-8">
-            <span>GoiCoins Skin Simulator · навчальний демо-проєкт</span>
-            <span>Усі скіни та баланси демонстраційні</span>
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+            <span>GoiCoins Skin Simulator · V2 · навчальний демо-проєкт</span>
+            <span>Усі скіни та баланси демонстраційні · 2026</span>
           </div>
         </footer>
       </body>

@@ -2,10 +2,9 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { formatCoins } from "@/app/data";
 import { getStoredBalance, updateStoredBalance } from "@/lib/inventory-storage";
 import { getCurrentUser, type UserProfile } from "@/lib/auth-storage";
-import { playCoinSound, playWinSound, playLossSound, playClickSound } from "@/lib/sound-fx";
+import { playWinSound, playLossSound, playClickSound } from "@/lib/sound-fx";
 
 const PROMO_CODES: Record<string, { reward: number; desc: string }> = {
   MARCHENKO: { reward: 5000, desc: "Спеціальний бонус від викладача Марченка (+5 000 GC)" },
@@ -116,16 +115,6 @@ export default function TopUpPage() {
         text: `Недійсний промокод "${code}". Спробуйте MARCHENKO або S1MPLE.`,
       });
     }
-  };
-
-  const handleInstantFaucet = (amount: number, label: string) => {
-    playCoinSound();
-    const newBal = updateStoredBalance(amount);
-    setBalance(newBal);
-    setStatusMessage({
-      type: "success",
-      text: `⚡ Тестовий кран (${label}) успішно нарахував +${formatCoins(amount)} GC!`,
-    });
   };
 
   return (
