@@ -406,12 +406,12 @@ export default function CasesPage() {
                         </span>
                       </div>
 
-                      <div className="relative my-5 flex h-36 items-center justify-center">
+                      <div className="relative my-4 flex h-44 items-center justify-center overflow-hidden rounded-2xl bg-[#0c101a]">
                         {coverSrc && (
                           <img
                             src={coverSrc}
                             alt={definition.name}
-                            className="h-32 w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:scale-110"
+                            className="h-full w-full object-contain mix-blend-lighten transition-transform duration-300 group-hover:scale-110"
                           />
                         )}
                       </div>
@@ -532,7 +532,7 @@ export default function CasesPage() {
                       <img
                         src={sanitizeImageUrl(activeCase.coverImage)}
                         alt={activeCase.definition.name}
-                        className="h-36 object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.75)]"
+                        className="h-44 rounded-2xl object-contain mix-blend-lighten"
                       />
                     )}
                     <p className="mt-3 text-xs font-bold text-slate-400">

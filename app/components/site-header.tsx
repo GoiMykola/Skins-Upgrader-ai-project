@@ -113,7 +113,21 @@ export default function SiteHeader() {
   const [isStatsOpen, setIsStatsOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [onlineCount, setOnlineCount] = useState<number | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const base = 1180 + Math.floor(Math.random() * 140);
+    queueMicrotask(() => setOnlineCount(base));
+    const timer = setInterval(() => {
+      setOnlineCount((prev) => {
+        const current = prev ?? base;
+        const delta = Math.floor(Math.random() * 15) - 7;
+        return Math.max(980, Math.min(1850, current + delta));
+      });
+    }, 4500);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -168,33 +182,53 @@ export default function SiteHeader() {
     <>
       <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#070a10]/92 backdrop-blur-xl select-none">
         <div className="mx-auto flex h-[72px] max-w-[1760px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 xl:px-10">
-          {/* Бренд GoiCoins Upgrader */}
-          <Link
-            href="/"
-            onClick={() => playClickSound()}
-            className="flex items-center gap-3 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-xl"
-            title="На головну сторінку (Апгрейдер CS2)"
-          >
-            <div className="relative flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600 text-[#04140d] shadow-[0_0_24px_rgba(16,185,129,0.35)] ring-1 ring-emerald-300/40 transition-transform duration-200 group-hover:scale-105 active:scale-95">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
-                <path d="m6 12 6-6 6 6" />
-                <path d="m6 18 6-6 6 6" />
-              </svg>
-            </div>
-            <div className="leading-none">
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-base font-black tracking-wider text-white">
-                  GOICOINS
-                </span>
-                <span className="hidden sm:inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-black uppercase tracking-widest text-emerald-400 border border-emerald-500/25">
-                  V2
+          {/* Бренд GoiCoins Upgrader + Онлайн платформи */}
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              onClick={() => playClickSound()}
+              className="flex items-center gap-3 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-xl"
+              title="На головну сторінку (Апгрейдер CS2)"
+            >
+              <div className="relative flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600 text-[#04140d] shadow-[0_0_24px_rgba(16,185,129,0.35)] ring-1 ring-emerald-300/40 transition-transform duration-200 group-hover:scale-105 active:scale-95">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
+                  <path d="m6 12 6-6 6 6" />
+                  <path d="m6 18 6-6 6 6" />
+                </svg>
+              </div>
+              <div className="leading-none">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono text-base font-black tracking-wider text-white">
+                    GOICOINS
+                  </span>
+                  <span className="hidden sm:inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-black uppercase tracking-widest text-emerald-400 border border-emerald-500/25">
+                    V2
+                  </span>
+                </div>
+                <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 group-hover:text-emerald-400 transition-colors">
+                  Upgrader Arena
                 </span>
               </div>
-              <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 group-hover:text-emerald-400 transition-colors">
-                Upgrader Arena
-              </span>
-            </div>
-          </Link>
+            </Link>
+
+            {onlineCount !== null && (
+              <div
+                className="flex items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-1.5"
+                title="Гравців онлайн на платформі"
+              >
+                <span className="relative flex size-2 shrink-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+                </span>
+                <span className="font-mono text-xs font-black tabular-nums text-emerald-300">
+                  {onlineCount.toLocaleString("uk-UA")}
+                </span>
+                <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">
+                  онлайн
+                </span>
+              </div>
+            )}
+          </div>
 
           {/* Десктопна навігація */}
           <nav aria-label="Головна навігація" className="hidden xl:flex items-center gap-1 rounded-2xl border border-white/[0.07] bg-[#0b0f18]/90 p-1 shadow-inner">

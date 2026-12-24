@@ -366,7 +366,7 @@ export function buildCase(
     items.reduce((acc, item) => acc + item.probability * item.price, 0) / definition.price;
 
   const prices = items.map((i) => i.price);
-  const coverImage = items[0]?.image ?? "";
+  const coverImage = `/images/cases/${definition.id}.jpg`;
 
   return {
     definition,
